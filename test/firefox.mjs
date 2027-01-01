@@ -283,16 +283,22 @@ export async function openFirefox({ addonPath, geckoId }) {
     return page;
   }
 
-  await driver.installAddon(addonPath, true);
-  // A window that opens before the first-run tab can take its place, so this waits for that tab.
-  const opened = async () => (await command("browsingContext.getTree", { maxDepth: 0 })).contexts.some(({ url }) => url === `${BASE}welcome.html`);
-  for (const end = Date.now() + TIMEOUT_MS; !(await opened()); await pause(POLL_MS))
-    if (Date.now() > end) throw new Error(`No first-run tab in ${TIMEOUT_MS} ms`);
+  let helper;
+  try {
+    await driver.installAddon(addonPath, true);
+    // A window that opens before the first-run tab can take its place, so this waits for that tab.
+    const opened = async () => (await command("browsingContext.getTree", { maxDepth: 0 })).contexts.some(({ url }) => url === `${BASE}welcome.html`);
+    for (const end = Date.now() + TIMEOUT_MS; !(await opened()); await pause(POLL_MS))
+      if (Date.now() > end) throw new Error(`No first-run tab in ${TIMEOUT_MS} ms`);
 
-  // An extension page that stays open. From it, a test reaches the storage and the background script.
-  const helper = await newPage();
-  pages.delete(helper.context);
-  await helper.goto(`${BASE}welcome.html`);
+    // An extension page that stays open. From it, a test reaches the storage and the background script.
+    helper = await newPage();
+    pages.delete(helper.context);
+    await helper.goto(`${BASE}welcome.html`);
+  } catch (error) {
+    await driver.quit(); // or Firefox stays open after the test stops
+    throw error;
+  }
 
   return {
     context: {
