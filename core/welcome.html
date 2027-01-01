@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before Pulse Required starts</title>
+<link rel="stylesheet" href="look.css">
+<style>
+body { max-width: 640px; margin: 0 auto; padding: 16px; }
+ul { list-style: disc; padding-left: 24px; }
+a { color: inherit; }
+</style>
+<h1>Before Pulse Required starts</h1>
+<p>Pulse Required marks, hides and skips AI music on <span id="services"></span>. It does nothing on these sites until you agree.</p>
+
+<h2>What it reads</h2>
+<ul>
+<li>On the pages of these sites: the artist names and IDs, the song titles and the address of the page.</li>
+<li>The song that the tab plays, if you turn on skip.</li>
+<li>Your playlists and their songs, if you use the playlist cleaner.</li>
+</ul>
+
+<h2>What it stores</h2>
+<p>All of this stays in this browser: your settings, the artists that you allow, the lists of AI artists and the undo copies of your playlist changes. For Spotify playlists, it also stores your Client ID, and the sign-in until you close the browser.</p>
+
+<h2>What it sends</h2>
+<ul>
+<li>It has no analytics.</li>
+<li>It gets the lists of AI artists from our server (api.pulserequired.com) and from GitHub, also before you agree. These requests have no data about you or your music. Each server sees your IP address.</li>
+<li>If you turn on skip, it can ask YouTube Music for the artists of the song that plays. This request uses your Google sign-in.</li>
+<li>The playlist cleaner reads and changes your playlists on Spotify or YouTube Music with your sign-in.</li>
+</ul>
+
+<h2>Your account can be at risk</h2>
+<p class="warn">The rules of Spotify and YouTube limit automatic actions and changes to their sites. These services can limit, suspend or close your account. For YouTube Music, this can be your whole Google account. No setting removes all risk.</p>
+<p>At the start, the extension only marks AI songs. It hides and skips only after you turn this on in the menu of the extension.</p>
+<p>Read the <a href="https://pulserequired.com/terms/" target="_blank" rel="noopener">Terms</a> and the <a href="https://pulserequired.com/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
+<p><button id="agree" class="main wide">I agree. Start Pulse Required</button></p>
+<p id="done" role="status"></p>
+<script src="welcome.js"></script>
+</html>

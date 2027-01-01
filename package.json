@@ -1,0 +1,20 @@
+{
+  "name": "pulse-required-extension",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js",
+    "test:live": "node build.mjs && node test/live.mjs"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "selenium-webdriver": "^4.55.0"
+  }
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Required</title>
+<link rel="stylesheet" href="look.css">
+<style>
+body { width: 340px; padding: 16px; }
+</style>
+<h1>Pulse Required</h1>
+<div id="first" hidden>
+<p>It does nothing on a music site until you read what it does and agree.</p>
+<p><button id="read" class="main wide">Read and agree</button></p>
+</div>
+<div id="ready" hidden>
+<p><button id="clean" class="main wide" hidden>Remove AI songs from my playlists</button></p>
+<div id="open" hidden>
+<p>This works on the sites below. If one is open, reload its tab.</p>
+<div id="open-sites" class="tools"></div>
+</div>
+
+<fieldset>
+<legend>AI songs in search and on pages</legend>
+<label><input type="radio" name="results" value="hide"> Hide them</label>
+<label><input type="radio" name="results" value="mark"> Mark them</label>
+<label><input type="radio" name="results" value="show"> Show them as usual</label>
+</fieldset>
+
+<fieldset>
+<legend>Playback</legend>
+<label><input type="checkbox" name="skip"> Skip AI songs</label>
+</fieldset>
+
+<fieldset>
+<legend>Lists</legend>
+<label><input type="checkbox" name="useUnconfirmed"> Also use artists that the lists do not call confirmed. This finds more, but has more errors.</label>
+</fieldset>
+<p id="lists" class="soft"></p>
+
+<div id="found-part" hidden>
+<h2>AI artists on this page</h2>
+<ul id="found"></ul>
+</div>
+<div id="allowed-part" hidden>
+<h2>Artists that you allow</h2>
+<ul id="allowed"></ul>
+</div>
+</div>
+<script src="popup.js"></script>
+</html>
