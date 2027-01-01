@@ -10,11 +10,6 @@ export const lists = [
         [channelId, spotifyId].filter(Boolean).map((id) => [id, name, confidence === "confirmed"]),
       ),
   },
-  {
-    name: "mankidev",
-    url: `${RAW}/mankidev/aimusic-blocklist/main/data/blocklist.json`,
-    read: (text) => JSON.parse(text).artists.map(({ name, channelId }) => [channelId, name, false]),
-  },
 ];
 
 // Ammit keeps one Spotify ID per name and drops weak entries. This list gives the other IDs of the names that it keeps.

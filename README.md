@@ -71,7 +71,6 @@ because Spotify limits an app of this kind to a few users. The sign-in uses PKCE
 - [Our API](https://api.pulserequired.com/v1/sources.json): the lists with a licence that permits a public copy.
 - [Ammit](https://github.com/CappyT/ammit) (GPL-3.0) and [CennoxX](https://github.com/CennoxX/spotify-ai-blocker) (MIT), from GitHub.
   They include sources that our API cannot have, so the extension reads them from their owners.
-- [mankidev](https://github.com/mankidev/aimusic-blocklist) (MIT), from GitHub: a fresh copy if our API is old.
 
 - Ammit already merges loved.music, eye-wave and CennoxX, and drops weak entries. Our API adds back the loved.music
   entries, because a person reviewed each one. It does not use eye-wave or CennoxX.
