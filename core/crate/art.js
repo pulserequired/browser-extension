@@ -1,6 +1,5 @@
 // Draws the pictures that the crate scene uses as textures: the record sleeves, the wood, the AI tab and the tape labels.
 const SLEEVE_PX = 512;
-const RAISED_PX = 400;
 const HALF = SLEEVE_PX / 2;
 const FACE = "Archivo, Arial, sans-serif";
 const TAB_YELLOW = "#fff500";
@@ -50,13 +49,10 @@ function wear(c, random) {
 }
 
 // The sheet has one row of square covers.
-export function sleeveArt({ tile, spine, toTheEdge }, random, covers) {
+export function sleeveArt({ tile }, random, covers) {
   const [canvas, c] = surface(SLEEVE_PX, SLEEVE_PX);
   const cell = covers.height;
-  // A smaller picture at the top stays above the front rail of the crate.
-  const width = toTheEdge ? SLEEVE_PX : RAISED_PX;
-  fill(c, spine);
-  c.drawImage(covers, tile * cell, 0, cell, cell, (SLEEVE_PX - width) / 2, 0, width, width);
+  c.drawImage(covers, tile * cell, 0, cell, cell, 0, 0, SLEEVE_PX, SLEEVE_PX);
   wear(c, random);
   return canvas;
 }
