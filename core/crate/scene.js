@@ -2,26 +2,11 @@
 // the story, so the scroll can run it forward and back. Lengths are in centimetres.
 import { BoxGeometry, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, RepeatWrapping, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
 import { backArt, seeded, sleeveArt, tabArt, tapeArt, woodArt } from "./art.js";
+import { BOARD, crateBoards, CUES, frontWall, glide, INNER, LEAN, LIFT, listed, LOOSE, mix, PARTS, pose, present, SLEEVE, SLAT, SLEEVE_THICK, SMALLEST, span, TAB, tabAt, tabOut, UNDO_AT, UNDO_DROP, undoDown, undoRoom, WALL } from "./motion.js";
 import { RECORDS } from "./records.js";
 
-// The story times. A whole number is the moment when the words of that part are in the middle of their place.
-export const PARTS = { start: 0, mark: 1, skip: 2, remove: 3, putBack: 4 };
+export { PARTS };
 
-const SLEEVE = 31.4;
-const SLEEVE_THICK = 0.4;
-const INNER = { width: 34, depth: 26, height: 17 };
-const BOARD = 1.2;
-const SLAT = 4.8;
-const SLAT_GAP = 1.9;
-const POST = 1.8;
-const PITCH = 1.9;
-const LEAN = 0.25;
-// A sleeve that leans on the top of a wall has its bottom edge this far from the wall.
-const REST = INNER.height * Math.tan(LEAN) + SLEEVE_THICK;
-const LIFT = 24;
-const UNDO_AT = new Vector3(-50, 0, -17);
-const TAB = { width: 5.4, height: 3.2, thick: 0.12 };
-const WALL = SLAT * 3 + SLAT_GAP * 2;
 const NEAR = 10;
 const FAR = 600;
 // The share of the picture that stays empty on each side of the scene.
@@ -30,18 +15,6 @@ const KEY_LIGHT = { from: new Vector3(-42, 112, 46), to: new Vector3(-16, 8, -8)
 const SHADOW_WAY = KEY_LIGHT.to.clone().sub(KEY_LIGHT.from);
 const ART_SEED = 412;
 const PAPER = new Color(0xefe5d0);
-
-const listed = RECORDS.flatMap((record, at) => (record.listed ? [at] : []));
-const BROWSED = RECORDS.length - 1;
-const RETURNED = listed[1];
-
-const clamp = (value) => Math.min(1, Math.max(0, value));
-const ease = (value) => value * value * (3 - 2 * value);
-// As `ease`, but the speed also starts and stops with no step. The camera and the picture frame use it.
-const glide = (value) => value * value * value * (value * (value * 6 - 15) + 10);
-const mix = (from, to, amount) => from + (to - from) * amount;
-const span = (from, to, time) => clamp((time - from) / (to - from));
-const spring = (value) => 1 + 2.4 * (value - 1) ** 3 + 1.4 * (value - 1) ** 2;
 
 // The camera of each part: where it is, and the point that it looks at. It moves on a curve through them.
 const VIEWS = [
@@ -53,51 +26,6 @@ const VIEWS = [
 ];
 const EYES = VIEWS.map(({ eye }) => new Vector3().fromArray(eye));
 const LOOKS = VIEWS.map(({ look }) => new Vector3().fromArray(look));
-
-// The story times of each motion. `long` is the time of one record, `gap` the time between two records.
-const CUES = {
-  fill: { from: 0, to: 0.7 },
-  tabs: { from: 0.38, long: 0.3, gap: 0.09 },
-  browse: { from: 1.18, to: 1.98 },
-  settle: { from: 2.02, long: 0.22, gap: 0.028 },
-  room: { from: 1.88, to: 2.42 },
-  undoCrate: { from: 2.3, to: 2.5 },
-  lift: { from: 2.5, long: 0.34, gap: 0.04 },
-  putBack: { from: 3.22, to: 3.9 },
-};
-
-// The Undo crate is not in the picture before the part that removes songs. Then it comes down to the floor:
-// 0 is the start of its way, 1 is its place. It is fast at first and slow at the end.
-const undoDown = (time) => 1 - (1 - span(CUES.undoCrate.from, CUES.undoCrate.to, time)) ** 3;
-const UNDO_DROP = 12;
-const SMALLEST = 0.001;
-// The share of the place of the Undo crate that the picture holds. The picture makes room before the crate grows.
-const undoRoom = (time) => glide(span(CUES.room.from, CUES.room.to, time));
-
-// How far the tab of a listed record is out of its sleeve.
-const tabOut = (order, time) => spring(span(CUES.tabs.from + order * CUES.tabs.gap, CUES.tabs.from + CUES.tabs.long + order * CUES.tabs.gap, time));
-
-// How far a record is turned to the front of the crate. A listed record turns fast, with no stop: that is the skip.
-const turnShare = RECORDS.slice(0, BROWSED).map(({ listed: fast }) => (fast ? 0.35 : 1));
-const turnTotal = turnShare.reduce((sum, share) => sum + share, 0);
-function turned(at, time) {
-  if (at >= BROWSED) return 0;
-  const before = turnShare.slice(0, at).reduce((sum, share) => sum + share, 0);
-  const whole = CUES.browse.to - CUES.browse.from;
-  const forward = span(CUES.browse.from + (whole * before) / turnTotal, CUES.browse.from + (whole * (before + turnShare[at])) / turnTotal, time);
-  const start = CUES.settle.from + (BROWSED - at) * CUES.settle.gap;
-  const back = span(start, start + CUES.settle.long, time);
-  return (RECORDS[at].listed ? forward : ease(forward)) * (1 - ease(back));
-}
-
-// How far a listed record is on its way to the Undo crate: 0 in the playlist crate, 1 in the Undo crate.
-function removed(at, time) {
-  const order = listed.indexOf(at);
-  if (order < 0) return 0;
-  const start = CUES.lift.from + order * CUES.lift.gap;
-  const out = span(start, start + CUES.lift.long, time);
-  return at === RETURNED ? out - span(CUES.putBack.from, CUES.putBack.to, time) : out;
-}
 
 // The point at `time` on a smooth curve through `points`, one point for each whole time.
 function along(points, time, into) {
@@ -162,16 +90,8 @@ export function crateScene(canvas, { gpuOnly = false, covers } = {}) {
   }
   function crate(word) {
     const made = new Group();
-    const outerWidth = INNER.width + BOARD * 2;
-    const farX = INNER.width / 2 + BOARD / 2;
+    for (const size of crateBoards()) made.add(board(...size));
     const farZ = INNER.depth / 2 + BOARD / 2;
-    for (let row = 0; row < 3; row++) {
-      const y = SLAT / 2 + row * (SLAT + SLAT_GAP);
-      for (const way of [-1, 1]) made.add(board(outerWidth, SLAT, BOARD, 0, y, way * farZ), board(BOARD, SLAT, INNER.depth, way * farX, y, 0));
-    }
-    for (const x of [-1, 1]) for (const z of [-1, 1]) made.add(board(POST, WALL, POST, x * (INNER.width - POST) / 2, WALL / 2, z * (INNER.depth - POST) / 2));
-    const plank = (INNER.depth - 4) / 5;
-    for (let row = 0; row < 5; row++) made.add(board(INNER.width, BOARD, plank, 0, BOARD / 2, -INNER.depth / 2 + plank / 2 + row * (plank + 1)));
     const tape = new Mesh(new PlaneGeometry(15, 3.75), new MeshStandardMaterial({ map: texture(tapeArt(word, random)), transparent: true, roughness: 0.9 }));
     tape.position.set(-5.5, WALL - SLAT / 2 - 0.2, farZ + BOARD / 2 + 0.06);
     tape.rotation.z = -0.03;
@@ -198,11 +118,11 @@ export function crateScene(canvas, { gpuOnly = false, covers } = {}) {
     body.castShadow = body.receiveShadow = true;
     const whole = new Group();
     whole.add(body);
-    const loose = { x: (random() - 0.5) * 1.1, roll: (random() - 0.5) * 0.024 };
+    const loose = { x: (random() - 0.5) * LOOSE.x, roll: (random() - 0.5) * LOOSE.roll };
     let tab = null;
     if (record.listed) {
       tab = new Mesh(tabShape, [tabEdge, tabEdge, tabEdge, tabEdge, tabFace, tabFace]);
-      tab.position.set(-SLEEVE / 2 + 4.2 + listed.indexOf(at) * 5.6, SLEEVE - 0.2, 0);
+      tab.position.set(tabAt(at).x, tabAt(at).y, 0);
       tab.castShadow = true;
       whole.add(tab);
     }
@@ -210,26 +130,11 @@ export function crateScene(canvas, { gpuOnly = false, covers } = {}) {
     return { whole, tab, loose, at };
   });
 
-  // The share of its place that each record keeps in the playlist crate. The place of a record that left closes.
-  const present = (at, time) => 1 - ease(span(0.3, 0.8, removed(at, time)));
-  const backWall = -INNER.depth / 2 + REST;
-  const frontWall = INNER.depth / 2 - REST;
-
   function place({ whole, tab, loose, at }, time, shares) {
-    const behind = shares.slice(at + 1).reduce((sum, share) => sum + share, 0);
-    const inFront = shares.slice(0, at).reduce((sum, share) => sum + share, 0);
-    const turn = turned(at, time);
-    const homeZ = mix(backWall + behind * PITCH, frontWall - inFront * PITCH, turn);
-    const homeLean = mix(-LEAN, LEAN, turn);
-    const out = removed(at, time);
-    const up = ease(span(0, 0.44, out));
-    const across = glide(span(0.18, 0.82, out));
-    const down = ease(span(0.58, 1, out));
-    const order = listed.indexOf(at);
-    const undoZ = UNDO_AT.z + backWall + (listed.length - 1 - order) * PITCH;
-    whole.position.set(mix(loose.x, UNDO_AT.x + loose.x, across), BOARD + LIFT * (up - down), mix(homeZ, undoZ, across));
-    whole.rotation.set(homeLean * (1 - up) - LEAN * down, Math.sin(across * Math.PI) * -0.22, loose.roll + Math.sin(across * Math.PI) * 0.05);
-    if (tab) tab.scale.y = Math.max(0.001, tabOut(order, time));
+    const { position, rotation } = pose(at, time, loose, shares);
+    whole.position.set(...position);
+    whole.rotation.set(...rotation);
+    if (tab) tab.scale.y = Math.max(0.001, tabOut(listed.indexOf(at), time));
   }
 
   // The corners that the picture must hold for one crate: its boards, and the space that its records can be in.
