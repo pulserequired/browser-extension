@@ -125,7 +125,7 @@ Firefox 142 or later. The release version of Firefox removes a build of this kin
 
 The name of the extension is `NAME` in `core/name.js`.
 
-You need Node.js 24 with npm 11, on Windows, macOS or Linux. There are no other tools to install.
+The release build uses Node.js 24 and npm 11. It operates on Windows and Linux. There are no other tools to install.
 
 1. Run `npm ci`.
 2. Run `npm test`.

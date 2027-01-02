@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { judge } from "../core/judge.js";
+import { NAME } from "../core/name.js";
 import { downloads } from "../lists.js";
 import { DAY_MS, mergeLists, readList, refreshLists } from "../core/lists.js";
 import { settled, spaced } from "../core/settle.js";
@@ -96,7 +97,7 @@ test("lists: a failed download keeps the old copy, records the problem and waits
 test("lists: reads the form of each source", () => {
   const read = Object.fromEntries(downloads.map((one) => [one.name, one.read]));
   const id = "3h9rLaviiFj1TeEhdIRpP5";
-  assert.deepEqual(read["Pulse Required"](JSON.stringify({ entries: [{ id, name: "A", confirmed: true }] })), [[id, "A", true]]);
+  assert.deepEqual(read[NAME](JSON.stringify({ entries: [{ id, name: "A", confirmed: true }] })), [[id, "A", true]]);
   assert.deepEqual(read.Ammit(JSON.stringify({ artists: [{ name: "A", channelId: "UC1", spotifyId: id, confidence: "confirmed" }] })), [["UC1", "A", true], [id, "A", true]]);
   assert.deepEqual(read.CennoxX(`artist,id\r\n"Rust, ""B""",${id}\r\nBriClintTomaHouseGroov,${id}\r\n`), [[id, 'Rust, "B"', false], [id, "BriClintTomaHouseGroov", false]]);
   assert.equal(read["Ammit corrections"](JSON.stringify({ drop: { [`sp:${id}`]: "a human" } }))[0][0], id);

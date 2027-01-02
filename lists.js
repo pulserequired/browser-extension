@@ -1,3 +1,5 @@
+import { NAME } from "./core/name.js";
+
 // The lists of AI artists. "read" gives [artist ID, name, true if the list calls the entry confirmed].
 const RAW = "https://raw.githubusercontent.com";
 
@@ -22,7 +24,8 @@ export const moreIds = {
 
 // Our API has the sources with a licence that permits a copy. The direct lists keep what it cannot have.
 export const api = {
-  name: "Pulse Required",
+  key: "api", // its place in the storage, which stays the same if the name changes
+  name: NAME,
   url: "https://api.pulserequired.com/v1/snapshot.json",
   read: (text) => JSON.parse(text).entries.map(({ id, name, confirmed }) => [id, name, confirmed]),
   mostChars: 25 * 1024 * 1024,

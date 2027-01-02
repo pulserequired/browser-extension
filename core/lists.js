@@ -6,8 +6,8 @@ const FEWEST_ARTISTS = 1000;
 const DOUBT_MS = 7 * DAY_MS;
 const ARTIST_ID = /^(UC[\w-]{22}|[0-9A-Za-z]{22})$/; // YouTube channel or Spotify artist
 
-export const listKey = ({ name }) => `list:${name}`;
-export const problemKey = ({ name }) => `problem:${name}`;
+export const listKey = ({ key, name }) => `list:${key ?? name}`;
+export const problemKey = ({ key, name }) => `problem:${key ?? name}`;
 
 // Stored form: { id: [name, 1 if the list calls the entry confirmed, else 0] }
 export function readList(text, { read, fewest = FEWEST_ARTISTS, mostChars = Infinity }) {
