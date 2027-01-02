@@ -57,6 +57,13 @@ test("lists: a confirmed entry wins, and a correction removes an entry", () => {
   assert.equal(mergeLists(stored, undefined, undefined).size, 0, "without the corrections, a human artist could be blocked");
 });
 
+test("lists: our own correction removes an entry from each list", () => {
+  const stored = [{ a: ["Rust", 1], b: ["Human", 1] }];
+  const index = mergeLists(stored, { c: ["Human", 0] }, { z: ["wrong", 1] }, [{ b: ["Human", 1] }], { b: ["", 1] });
+  assert.deepEqual([...index.keys()], ["a"]);
+  assert.equal(mergeLists(stored, undefined, undefined, [], { b: ["", 1] }).size, 0, "our corrections do not replace those of Ammit");
+});
+
 test("lists: one more ID counts only for a name that is on a main list", () => {
   const index = mergeLists([{ a: ["Rust", 1] }, { e: ["Rust", 0] }], { b: ["RUST", 0], c: ["Weak", 0], d: ["Rust", 0] }, { d: ["human", 1] });
   assert.deepEqual([...index.keys()], ["a", "e", "b"]);
@@ -101,6 +108,9 @@ test("lists: reads the form of each source", () => {
   assert.deepEqual(read.Ammit(JSON.stringify({ artists: [{ name: "A", channelId: "UC1", spotifyId: id, confidence: "confirmed" }] })), [["UC1", "A", true], [id, "A", true]]);
   assert.deepEqual(read.CennoxX(`artist,id\r\n"Rust, ""B""",${id}\r\nBriClintTomaHouseGroov,${id}\r\n`), [[id, 'Rust, "B"', false], [id, "BriClintTomaHouseGroov", false]]);
   assert.equal(read["Ammit corrections"](JSON.stringify({ drop: { [`sp:${id}`]: "a human" } }))[0][0], id);
+  const own = downloads.find(({ name }) => name === `${NAME} corrections`);
+  assert.deepEqual(readList(JSON.stringify({ removed: [], corrected: [id] }), own), { [id]: ["", 1] });
+  assert.deepEqual(readList(JSON.stringify({ removed: [], corrected: [] }), own), {});
 });
 
 // Acts like the playlist service: each entry has its own ID, and a new entry goes to the end.

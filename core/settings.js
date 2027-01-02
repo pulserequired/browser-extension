@@ -1,4 +1,4 @@
-import { api, corrections, downloads, lists, moreIds } from "../lists.js";
+import { api, corrections, downloads, lists, moreIds, ownCorrections } from "../lists.js";
 import { listKey, mergeLists } from "./lists.js";
 
 const DEFAULTS = {
@@ -15,7 +15,7 @@ export const save = (change) => chrome.storage.local.set(change);
 export async function loadIndex() {
   const stored = await chrome.storage.local.get(downloads.map(listKey));
   const entriesOf = (list) => stored[listKey(list)]?.entries;
-  return mergeLists(lists.map(entriesOf).filter(Boolean), entriesOf(moreIds), entriesOf(corrections), [entriesOf(api)].filter(Boolean));
+  return mergeLists(lists.map(entriesOf).filter(Boolean), entriesOf(moreIds), entriesOf(corrections), [entriesOf(api)].filter(Boolean), entriesOf(ownCorrections));
 }
 
 export async function allow(artists) {

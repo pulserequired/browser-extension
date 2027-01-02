@@ -21,14 +21,14 @@ export function readList(text, { read, fewest = FEWEST_ARTISTS, mostChars = Infi
   return entries;
 }
 
-// The values are the entries of each list. Without the corrections, known human artists would count as AI, so nothing does.
+// The values are the entries of each list. Without the corrections of Ammit, known human artists would count as AI, so nothing does.
 // "added" comes after the name match, so it can only add entries and confirmations.
-export function mergeLists(lists, moreIds, corrections, added = []) {
+export function mergeLists(lists, moreIds, corrections, added = [], ownCorrections = {}) {
   const index = new Map();
   if (!corrections) return index;
   const confirmedByName = new Map();
   const add = (id, name, confirmed) => {
-    if (Object.hasOwn(corrections, id)) return;
+    if (Object.hasOwn(corrections, id) || Object.hasOwn(ownCorrections, id)) return;
     const known = index.get(id);
     const entry = { name: known?.name || name, confirmed: Boolean(known?.confirmed || confirmed) };
     index.set(id, entry);

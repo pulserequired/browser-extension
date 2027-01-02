@@ -40,4 +40,12 @@ export const corrections = {
   fewest: 1,
 };
 
-export const downloads = [...lists, moreIds, api, corrections];
+// Our own corrections also count against the lists that do not come from our API.
+export const ownCorrections = {
+  name: `${NAME} corrections`,
+  url: "https://api.pulserequired.com/v1/removed.json",
+  read: (text) => JSON.parse(text).corrected.map((id) => [id, "", true]),
+  fewest: 0,
+};
+
+export const downloads = [...lists, moreIds, api, corrections, ownCorrections];

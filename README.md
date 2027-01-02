@@ -78,7 +78,8 @@ because Spotify limits an app of this kind to a few users. The sign-in uses PKCE
   entries, because a person reviewed each one. It does not use eye-wave or CennoxX.
 - Thus a CennoxX ID counts only if Ammit or our API has an artist of the same name.
 - The extension also removes the known errors that Ammit records. Until it has that file, it blocks nothing.
-- If an entry is wrong, tell the owner of the list.
+- Our API also has our own corrections. They remove an artist from each list.
+- If an entry is wrong, tell us and the owner of the list.
 
 ## Add a site
 
