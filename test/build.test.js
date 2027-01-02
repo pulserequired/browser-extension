@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { NAME } from "../core/name.js";
 import "../build.mjs";
 
-const MOST_NAME = { dist: 75, "dist-firefox": 45 }; // also 45 in Edge Add-ons, which gets the name of Firefox
+const MOST_NAME = 45; // in Firefox and Edge Add-ons. The Chrome Web Store takes more.
 const MOST_DESCRIPTION = 132;
 
 for (const folder of ["dist", "dist-firefox"]) {
@@ -15,7 +15,7 @@ for (const folder of ["dist", "dist-firefox"]) {
 
   test(`${folder}: the name and the description fit the stores`, () => {
     assert.ok(manifest.name.startsWith(NAME));
-    assert.ok(manifest.name.length <= MOST_NAME[folder], manifest.name);
+    assert.ok(manifest.name.length <= MOST_NAME, manifest.name);
     assert.ok(manifest.description.length <= MOST_DESCRIPTION);
     for (const page of ["popup.html", "welcome.html"]) assert.ok(text(page).includes(NAME) && !text(page).includes("{{"), page);
   });

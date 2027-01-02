@@ -1,4 +1,4 @@
-# Pulse Required: AI music blocker for Spotify and YouTube Music
+# Pulse Required: AI Music Blocker
 
 A free browser extension for Chrome, Brave, Edge and Firefox. It marks, hides or skips artists that public
 lists name as AI, and removes their songs from your playlists. It compares artist IDs. It does not guess from the sound.
@@ -123,7 +123,7 @@ Firefox 142 or later. The release version of Firefox removes a build of this kin
 
 ## Make the packages for the stores
 
-The name of the extension is `NAME` in `core/name.js`.
+The name of the extension is `NAME` in `core/name.js`. For the stores, `build.mjs` adds "AI Music Blocker" to it.
 
 The release build uses Node.js 24 and npm 11. It operates on Windows and Linux. There are no other tools to install.
 
@@ -132,10 +132,9 @@ The release build uses Node.js 24 and npm 11. It operates on Windows and Linux. 
 3. Run `npm run package`. It builds `dist/` and `dist-firefox/`, then writes the files to `packages/`.
 4. Run `npm run lint`. It must show no error and no warning.
 
-| File in `packages/` | Store | Difference |
+| File in `packages/` | Store | Content |
 |---|---|---|
-| `chrome-<version>.zip` | Chrome Web Store | No `key` in the manifest |
-| `edge-<version>.zip` | Edge Add-ons | No `key`, and a name of 45 characters or less |
+| `chromium-<version>.zip` | Chrome Web Store and Edge Add-ons | The files of `dist/`, with no `key` in the manifest |
 | `firefox-<version>.zip` | addons.mozilla.org | The files of `dist-firefox/` |
 | `firefox-source-<version>.zip` | Source code for the Mozilla reviewers | The files of this repository |
 
