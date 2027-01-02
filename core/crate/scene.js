@@ -14,7 +14,7 @@ const BOARD = 1.2;
 const SLAT = 4.8;
 const SLAT_GAP = 1.9;
 const POST = 1.8;
-const PITCH = 0.85;
+const PITCH = 1.9;
 const LEAN = 0.25;
 // A sleeve that leans on the top of a wall has its bottom edge this far from the wall.
 const REST = INNER.height * Math.tan(LEAN) + SLEEVE_THICK;
@@ -32,7 +32,7 @@ const ART_SEED = 412;
 const PAPER = new Color(0xefe5d0);
 
 const listed = RECORDS.flatMap((record, at) => (record.listed ? [at] : []));
-const BROWSED = 8;
+const BROWSED = RECORDS.length - 1;
 const RETURNED = listed[1];
 
 const clamp = (value) => Math.min(1, Math.max(0, value));

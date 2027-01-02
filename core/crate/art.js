@@ -1,5 +1,6 @@
 // Draws the pictures that the crate scene uses as textures: the record sleeves, the wood, the AI tab and the tape labels.
 const SLEEVE_PX = 512;
+const RAISED_PX = 400;
 const HALF = SLEEVE_PX / 2;
 const FACE = "Archivo, Arial, sans-serif";
 const TAB_YELLOW = "#fff500";
@@ -48,22 +49,14 @@ function wear(c, random) {
   }
 }
 
-// The sheet has four rows of four covers. Exclude the seam around each cover.
-export function sleeveArt({ tile }, random, covers) {
+// The sheet has one row of square covers.
+export function sleeveArt({ tile, spine, toTheEdge }, random, covers) {
   const [canvas, c] = surface(SLEEVE_PX, SLEEVE_PX);
-  const cell = covers.width / 4;
-  const inset = 2;
-  const x = (tile % 4) * cell + inset;
-  const y = Math.floor(tile / 4) * cell + inset;
-  const size = cell - 2 * inset;
-  // Keep Vera above the front rail of the crate.
-  const width = tile === 0 ? 390 : SLEEVE_PX;
-  if (tile === 0) {
-    fill(c, "#fff500");
-    c.fillStyle = "#ff2079";
-    c.fillRect(0, 308, SLEEVE_PX, 204);
-  }
-  c.drawImage(covers, x, y, size, size, (SLEEVE_PX - width) / 2, 0, width, width);
+  const cell = covers.height;
+  // A smaller picture at the top stays above the front rail of the crate.
+  const width = toTheEdge ? SLEEVE_PX : RAISED_PX;
+  fill(c, spine);
+  c.drawImage(covers, tile * cell, 0, cell, cell, (SLEEVE_PX - width) / 2, 0, width, width);
   wear(c, random);
   return canvas;
 }
