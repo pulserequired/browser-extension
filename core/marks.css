@@ -8,9 +8,9 @@ html:not([data-pulse-required-results="show"]) [data-pulse-required-verdict]::af
   inset: 4px auto auto 4px;
   z-index: 3;
   padding: 1px 6px;
-  border-radius: 4px;
-  background: #ffb961;
-  color: #1a1a1a;
+  border-radius: 2px;
+  background: #fff500;
+  color: #090909;
   font: 700 12px/1.4 system-ui, sans-serif;
   pointer-events: none;
 }

@@ -1,8 +1,8 @@
 :root, :host {
   color-scheme: light dark;
   --bg: light-dark(#fafafa, #121212); --card: light-dark(#fff, #1e1e1e); --text: light-dark(#1a1a1a, #f2f2f2);
-  --soft: light-dark(#5c5c5c, #b0b0b0); --line: light-dark(#ddd, #383838); --main: light-dark(#146c43, #5fd699);
-  --on: light-dark(#fff, #0b2417); --warn: light-dark(#8a4b00, #ffb961); --bad: light-dark(#b3261e, #ff8a80);
+  --soft: light-dark(#5c5c5c, #b0b0b0); --line: light-dark(#ddd, #383838); --main: light-dark(#111111, #fff500);
+  --on: light-dark(#fff500, #090909); --warn: light-dark(#8a4b00, #ffb961); --bad: light-dark(#b3261e, #ff8a80);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -15,7 +15,7 @@ p { margin: 8px 0; }
 .warn { color: var(--warn); font-size: .9em; }
 .bad { color: var(--bad); border: 1px solid var(--bad); border-radius: 8px; padding: 12px; }
 button { font: inherit; min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
-button.main { background: var(--main); color: var(--on); border-color: var(--main); font-weight: 600; }
+button.main { box-shadow: 3px 3px 0 #ff2079; background: var(--main); color: var(--on); border-color: var(--main); font-weight: 600; }
 button.wide { width: 100%; }
 button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }

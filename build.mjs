@@ -1,6 +1,6 @@
 // Makes the extension in dist/ (Chrome, Brave, Edge) and dist-firefox/. A new site needs a folder in sites/ and a line in sites/index.js.
 import { build } from "esbuild";
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { sites } from "./sites/index.js";
 
@@ -14,7 +14,8 @@ const MOZILLA_NAME = "Pulse Required: AI Music Blocker"; // addons.mozilla.org t
 const PUBLIC_KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA9L6QvIjHBgvAEn7PQy01XmFokMZf9RhCbGSQGS+1g8+X4pE5f62OsNfrMuCmbPHkK0yymTgwm1LQnlM/UWfDPb4CxQVbCZX/OTW1EzkcySeFms/CHHs/VRmipjXg2Ocq2ezfrrUIAt/xYoMtRwQ8OLOPm3KtxcjqB/bMjZu0iFhY/Ea4HTGVyHvtW5FGexy3tzXBVt7Mbh2A9Bk6ueWAKOOjZJiRbZ2Q2qnpymAJHvTsQA7PAIpvnXbMF5WBkocg5jHm6XbJwx5XB+kBNCFvQ2zjEC0y/JPFbB0dWXpky7rIJlzf5eg2eCC2gXf8h8LJMLWzffmQ6uhkft8Ms/vg2wIDAQAB";
 const root = fileURLToPath(new URL(".", import.meta.url));
-const icons = { 16: "icon-16.png", 48: "icon-48.png", 128: "icon-128.png" };
+const icons = Object.fromEntries([16, 20, 24, 32, 40, 48, 64, 128].map(px => [px, `icon-${px}.png`]));
+const mark = readFileSync(`${root}core/icons/icon.svg`, "utf8").trim().replace("<svg ", '<svg width="40" height="40" aria-hidden="true" ');
 const targets = [
   {
     folder: "dist",
@@ -64,6 +65,7 @@ for (const { folder, engine, own } of targets) {
       background: `${root}core/background.js`,
       content: `${root}core/content.js`,
       popup: `${root}core/popup.js`,
+      crate: `${root}core/crate.js`,
       welcome: `${root}core/welcome.js`,
       ...Object.fromEntries(sites.map(({ id }) => [id, `${root}sites/${id}/page.js`])),
     },
@@ -75,7 +77,12 @@ for (const { folder, engine, own } of targets) {
     outdir: out,
     logLevel: "warning",
   });
-  for (const file of ["popup.html", "welcome.html", "look.css", "marks.css"]) cpSync(`${root}core/${file}`, `${out}/${file}`);
+  for (const file of ["popup.html", "welcome.html"]) {
+    const page = readFileSync(root + "core/" + file, "utf8");
+    writeFileSync(out + "/" + file, page.replace("<!-- PR -->", mark));
+  }
+  for (const file of ["look.css", "marks.css"]) cpSync(`${root}core/${file}`, `${out}/${file}`);
+  cpSync(`${root}core/brand`, `${out}/brand`, { recursive: true });
   for (const file of Object.values(icons)) cpSync(`${root}core/icons/${file}`, `${out}/${file}`);
   writeFileSync(`${out}/manifest.json`, JSON.stringify({ ...manifest, ...own }, null, 2) + "\n");
 }

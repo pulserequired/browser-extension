@@ -386,7 +386,7 @@ const checksThatRunAlone = {
     await until("the site", () => page.evaluate(() => Boolean(document.querySelector("ytmusic-app")?.networkManager)));
     const popup = await popupFor("youtube-music");
     await popup.getByText(/artists from/).waitFor();
-    for (const [name, value] of [["Mark them", "mark"], ["Show them as usual", "show"], ["Hide them", "hide"]]) {
+    for (const [name, value] of [["Mark", "mark"], ["Show", "show"], ["Hide", "hide"]]) {
       await popup.getByLabel(name).check();
       await until(name, async () => (await stored("results")).results === value);
     }
@@ -402,7 +402,7 @@ const checksThatRunAlone = {
       const [wide, width] = await popup.evaluate(() => [document.documentElement.scrollWidth, document.body.offsetWidth]);
       assert.ok(wide <= width, `the popup scrolls sideways: ${wide} of ${width}`);
     }
-    await popup.getByRole("button", { name: "Remove AI songs from my playlists" }).click();
+    await popup.getByRole("button", { name: "Clean playlists" }).click();
     await page.getByRole("dialog", { name: "Clean playlists" }).waitFor();
   },
   async "the switches for unconfirmed entries, shown rows and skip work"(page) {
