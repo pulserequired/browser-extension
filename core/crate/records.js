@@ -4,7 +4,7 @@ const AI = { listed: true };
 
 // The order starts at the front of the crate.
 export const RECORDS = [
-  record(0, "Played by Paw", "Vera", "#fff500"),
+  record(0, "Played by Paw", "Vera", "#fff500", { toTheEdge: true }),
   record(1, "Farewell Tour, Again", "The Grey Yowlers", "#ff2079", { toTheEdge: true }),
   record(3, "Beats by Nobody", "Various Absentees", "#b79cff", AI),
   record(2, "Crying (Sponsored)", "Kiki Glimmer", "#8cf0c8"),
