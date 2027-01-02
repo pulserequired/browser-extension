@@ -1,5 +1,3 @@
-:host { --bg:#101010; --text:#fffdf6; --soft:#bfbfbe; --line:#373737; --card:#212121; --main:#fff500; --on:#090909; --bad:#ff90bd; --warn:#ffdfec; }
-dialog, .toast { color-scheme:dark; }
 header h1 { font-weight:800; letter-spacing:-.025em; }
 header h1::before { content:""; display:inline-block; width:.32em; height:.85em; margin-right:.55em; background:var(--main); transform:skew(-10deg); }
 button.main { font-weight:800; }

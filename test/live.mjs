@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { fakeAccount } from "./fake-account.js";
 import { fakeSpotify } from "./fake-spotify.js";
+import { NAME } from "../core/name.js";
 import { downloads } from "../lists.js";
 import { openFirefox } from "./firefox.mjs";
 
@@ -19,10 +20,10 @@ const TERMS = "https://pulserequired.com/terms/";
 const PRIVACY = "https://pulserequired.com/privacy/";
 const LISTENING_MS = 6000;
 const LONGEST_ADS_MS = 120_000;
-const PAGES_AT_ONCE = 4; // more pages slow each other down until they miss their time limits
+const PAGES_AT_ONCE = Number(process.env.PAGES) || 4; // more pages slow each other down until they miss their time limits
 const LONGEST_LOAD_MS = 45_000;
 const LONGEST_DOWNLOAD_MS = 90_000;
-const POPUP = { width: 340, height: 600 };
+const POPUP = { width: 370, height: 600 };
 const PLAYLIST_GAP_MS = 1000;
 const TIMER_SLACK_MS = 50;
 const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
@@ -262,15 +263,15 @@ async function agreeFirst() {
   await shot(welcome, "welcome-phone");
   const [wide, width] = await welcome.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
   assert.ok(wide <= width, `the first-run page scrolls sideways: ${wide} of ${width}`);
-  await welcome.getByRole("button", { name: "I agree. Start Pulse Required" }).click();
-  await welcome.getByText("You agreed").waitFor();
+  await welcome.getByRole("button", { name: `I agree. Start ${NAME}` }).click();
+  await welcome.getByText(`${NAME} is on.`).waitFor();
   await welcome.close();
   console.log("ok   nothing runs before the user agrees on the first-run page");
 }
 
 async function defaultsOnly(page) {
   await page.goto(`${HOME}/watch?v=${ai.song}`);
-  await until("the mark on the song that plays", async () => !(await adShows(page)) && (await allShownMarked(page, "ytmusic-player-bar yt-formatted-string.title")), LONGEST_ADS_MS);
+  await until("the mark on the song that plays", async () => !(await adShows(page)) && (await allShownMarked(page, "ytmusic-player-bar yt-formatted-string.title, ytmusic-miniplayer .ytmusicTrackInfoTitle > span")), LONGEST_ADS_MS);
   await shot(page, "playing-mark");
   await page.goto(`${HOME}/search?q=${encodeURIComponent(ai.name)}`);
   await rowsOf(page, ai, 4);
@@ -390,7 +391,7 @@ const checksThatRunAlone = {
       await popup.getByLabel(name).check();
       await until(name, async () => (await stored("results")).results === value);
     }
-    for (const [name, key] of [["Skip AI songs", "skip"], [/Also use artists/, "useUnconfirmed"]]) {
+    for (const [name, key] of [["Skip AI songs", "skip"], [/Include unconfirmed artists/, "useUnconfirmed"]]) {
       for (const checked of [false, true]) {
         await popup.getByLabel(name).setChecked(checked);
         await until(key, async () => (await stored(key))[key] === checked);

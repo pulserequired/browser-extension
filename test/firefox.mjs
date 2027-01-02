@@ -12,6 +12,9 @@ const TIMEOUT_MS = 15_000;
 const POLL_MS = 100;
 const SHOWN_CHARS = 300; // of a command that fails
 const COLOR_SCHEME = { dark: 0, light: 1 }; // the values of the Firefox preference
+const OFF_SCREEN_X = -3000;
+// Firefox logs this when a page closes during a read of the storage. No code of the extension runs after it.
+const PAGE_CLOSED = "Promise resolved after context unloaded";
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // Testing Library finds elements by role, text and label, as a user does.
@@ -106,6 +109,16 @@ export async function openFirefox({ addonPath, geckoId }) {
       await driver.setContext(firefox.Context.CONTENT);
     }
   }
+
+  // The driver has one current window, so only one page at a time can move its window.
+  let helper;
+  let moved = Promise.resolve();
+  const moveAway = (context) =>
+    (moved = moved.then(async () => {
+      await driver.switchTo().window(context);
+      await driver.manage().window().setRect({ x: OFF_SCREEN_X, y: 0, ...VIEWPORT });
+      if (helper) await driver.switchTo().window(helper.context); // it stays open, and a page does not
+    }));
 
   const text = (value) => ({ type: "string", value });
   const parse = (result) => (result.type === "string" ? JSON.parse(result.value).value : undefined);
@@ -278,13 +291,14 @@ export async function openFirefox({ addonPath, geckoId }) {
   // A window of its own for each page, because Firefox slows the timers of a tab that does not show.
   async function newPage() {
     const { context } = await command("browsingContext.create", { type: "window" });
+    await moveAway(context);
     const page = pageOf(context);
     await page.goto("about:blank"); // a new window starts on a page of Firefox itself, which takes no viewport
     return page;
   }
 
-  let helper;
   try {
+    await moveAway(await driver.getWindowHandle());
     await driver.installAddon(addonPath, true);
     // A window that opens before the first-run tab can take its place, so this waits for that tab.
     const opened = async () => (await command("browsingContext.getTree", { maxDepth: 0 })).contexts.some(({ url }) => url === `${BASE}welcome.html`);
@@ -311,13 +325,15 @@ export async function openFirefox({ addonPath, geckoId }) {
       },
       on: () => {},
       async errors() {
+        await driver.switchTo().window(helper.context);
         return inBrowser(
-          (base) =>
+          (base, pageClosed) =>
             Services.console
               .getMessageArray()
-              .filter((entry) => entry instanceof Ci.nsIScriptError && entry.flags === Ci.nsIScriptError.errorFlag && `${entry.sourceName} ${entry.errorMessage}`.includes(base))
+              .filter((entry) => entry instanceof Ci.nsIScriptError && entry.flags === Ci.nsIScriptError.errorFlag && `${entry.sourceName} ${entry.errorMessage}`.includes(base) && !entry.errorMessage.includes(pageClosed))
               .map((entry) => `${entry.errorMessage} (${entry.sourceName}:${entry.lineNumber})`),
           BASE,
+          PAGE_CLOSED,
         );
       },
       close: () => driver.quit(),

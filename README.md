@@ -61,8 +61,10 @@ Each user makes a Spotify app and gives its Client ID,
 because Spotify limits an app of this kind to a few users. The sign-in uses PKCE, so there is no secret. The panel shows the steps.
 
 - Spotify has no ID for an entry of a playlist. All copies of a song thus leave together, and **Put back** uses positions.
-- The `key` in `build.mjs` keeps the extension ID, and so the sign-in address, the same. A store gives its own key: put it there.
-  In Firefox, `GECKO_ID` does this. Firefox thus has its own sign-in address. A Spotify app for both needs both addresses.
+- The sign-in address comes from `identity.getRedirectURL()`, and the panel shows it. It contains the extension ID.
+- Each store gives an ID of its own. Thus an unpacked build, Chrome, Edge and Firefox can each have a different address.
+  A person who uses more than one of them adds each address to the same Spotify app.
+- `PUBLIC_KEY` in `build.mjs` sets the ID of an unpacked build. In Firefox, `GECKO_ID` sets the address.
 
 ## Lists
 
@@ -97,6 +99,7 @@ Then use `optional_host_permissions` for new sites.
 - `npm run test:live`: the built extension on the real sites, signed out, in a new profile. Playlists, the
   Spotify player and the Spotify servers are fakes, so no account changes. It uses Chrome. Set the
   environment variable `BROWSER` to `brave`, `edge` or `firefox` to use another browser.
+  To run two browsers at the same time, set `PAGES` to `2` for each.
 - For Firefox, `test/firefox.mjs` gives the part of the Playwright API that the test uses, on Selenium and WebDriver
   BiDi. Playwright cannot open the pages of an extension in Firefox. The first run downloads geckodriver.
 
@@ -115,9 +118,42 @@ Firefox 142 or later. The release version of Firefox removes a build of this kin
 - Your own profile: a person opens `about:debugging#/runtime/this-firefox`, selects **Load Temporary Add-on**, then
   the file `dist-firefox/manifest.json`. After a new build, select **Reload** on that page.
 - A test profile: `npx web-ext run -s dist-firefox` starts Firefox on a new profile with the build.
-- Before a release, `npx web-ext lint -s dist-firefox` must show no error and no warning.
 - Firefox puts the button of the extension in the **Extensions** menu of the toolbar, until the user pins it.
 - The user can turn off the access to a site on `about:addons`. The extension then does nothing on that site.
+
+## Make the packages for the stores
+
+The name of the extension is `NAME` in `core/name.js`.
+
+You need Node.js 24 with npm 11, on Windows, macOS or Linux. There are no other tools to install.
+
+1. Run `npm ci`.
+2. Run `npm test`.
+3. Run `npm run package`. It builds `dist/` and `dist-firefox/`, then writes the files to `packages/`.
+4. Run `npm run lint`. It must show no error and no warning.
+
+| File in `packages/` | Store | Difference |
+|---|---|---|
+| `chrome-<version>.zip` | Chrome Web Store | No `key` in the manifest |
+| `edge-<version>.zip` | Edge Add-ons | No `key`, and a name of 45 characters or less |
+| `firefox-<version>.zip` | addons.mozilla.org | The files of `dist-firefox/` |
+| `firefox-source-<version>.zip` | Source code for the Mozilla reviewers | The files of this repository |
+
+The Chrome Web Store refuses a `key` in the first upload of an extension. It then gives the extension its ID.
+After that upload, open the **Package** tab, select **View public key**, and
+[put the key](https://developer.chrome.com/docs/extensions/reference/manifest/key) in `PUBLIC_KEY`.
+An unpacked build then has the ID of the store. Never put a private key in this repository.
+
+### For a reviewer
+
+1. Unpack the source package. Run `npm ci`, then `npm run build`.
+2. Compare `dist-firefox/` with the package. The files are the same.
+
+- [esbuild](https://github.com/evanw/esbuild/tree/v0.28.2) puts the modules together. It removes spaces only from `crate.js`.
+- `crate.js` is the code in `core/crate.js` and `core/crate/`, with [three.js r188](https://github.com/mrdoob/three.js/tree/r188).
+  It draws the crate on the first-run page, and it starts when the pointer moves over the picture. No music site loads it.
+- `unlimitedStorage` is for the artist lists and the undo copies. One list can have 25 MB, and the usual limit is 10 MB.
+- The package has the licenses of this extension (`LICENSE`), Archivo (`brand/OFL.txt`) and three.js (`brand/three-LICENSE.txt`).
 
 ## License
 

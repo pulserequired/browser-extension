@@ -28,7 +28,6 @@ const alone = (playlistId, job) =>
 export function makeOverlay({ site, call, state }) {
   const host = make("div");
   host.style.setProperty("display", "block", "important"); // Spotify hides each foreign div in the body
-  host.style.colorScheme = site.look.scheme;
   host.style.setProperty("--player-height", site.look.playerHeight);
   const root = host.attachShadow({ mode: "open" });
   // The site has keyboard shortcuts on the document. Keys for the panel must not reach them.

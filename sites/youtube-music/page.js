@@ -11,15 +11,17 @@ const PLAYING = 1;
 const BUFFERING = 3;
 
 const HEADERS = ["ytmusic-immersive-header-renderer", "ytmusic-visual-header-renderer"];
-const TITLES = ["ytmusic-player-bar yt-formatted-string.title", ...HEADERS.map((header) => `${header} yt-formatted-string.title`)].join();
+// The site gives some visitors the first bar and some the second. Only the page element holds the song of the second.
+const BARS = "ytmusic-player-bar, ytmusic-miniplayer";
+const TITLES = ["ytmusic-player-bar yt-formatted-string.title", "ytmusic-miniplayer .ytmusicTrackInfoTitle > span", ...HEADERS.map((header) => `${header} yt-formatted-string.title`)].join();
 
 const player = () => document.querySelector("#movie_player");
 const adShows = () => player()?.classList.contains("ad-showing");
 
 function dataOf(row) {
-  const bar = row.closest("ytmusic-player-bar");
+  const bar = row.closest(BARS);
   if (!bar) return (row.closest(HEADERS.join()) ?? row).data;
-  return adShows() ? undefined : bar.currentItem; // in an ad, the bar shows the ad but keeps the song
+  return adShows() ? undefined : (bar.currentItem ?? document.querySelector("ytmusic-player-page")?.currentItem); // in an ad, the bar shows the ad but keeps the song
 }
 
 // Starts the first song of the queue that is not marked, so that the AI songs before it get no play.

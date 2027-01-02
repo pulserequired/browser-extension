@@ -1,18 +1,25 @@
 import { sites } from "../sites/index.js";
+import { NAME } from "./name.js";
 import { load, onChange, save } from "./settings.js";
+import { matchToolbar } from "./toolbar-icon.js";
 
 const $ = (id) => document.getElementById(id);
 
 async function show() {
   const { agreed } = await load();
   $("agree").hidden = agreed;
-  $("done").textContent = agreed ? "Pulse Required is on. Reload your music tabs." : "";
+  $("done").textContent = agreed ? `${NAME} is on. Reload your music tabs.` : "";
 }
 
 $("services").textContent = sites.map(({ service }) => service).join(" and ");
-$("agree").onclick = () => save({ agreed: true });
+$("agree").onclick = async () => {
+  await save({ agreed: true });
+  await show();
+  $("done").focus(); // the button that had the focus is gone
+};
 onChange(show, () => {});
 show();
+matchToolbar();
 
 // Keep the still picture until the worker draws the first frame.
 function startCrate({ currentTarget: stage, pointerType }) {

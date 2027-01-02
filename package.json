@@ -9,11 +9,14 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/*.test.js",
+    "lint": "npx --yes web-ext@10.10.0 lint -s dist-firefox",
+    "package": "node package.mjs",
     "test:live": "node build.mjs && node test/live.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "playwright-core": "1.66.1",
     "selenium-webdriver": "^4.55.0",
     "three": "0.188.0"

@@ -2,7 +2,7 @@ export default {
   id: "youtube-music",
   service: "YouTube Music",
   home: "https://music.youtube.com/",
-  look: { scheme: "dark", playerHeight: "72px" },
+  look: { playerHeight: "72px" },
   cleaner: {
     warning: "A tool that changes playlists can break the rules of YouTube, and Google can suspend your whole Google account.",
     consent: [

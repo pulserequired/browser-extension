@@ -3,6 +3,7 @@ import { sites } from "../sites/index.js";
 import { make } from "./dom.js";
 import { problemKey } from "./lists.js";
 import { allow, disallow, load, loadIndex, onChange, save } from "./settings.js";
+import { matchToolbar } from "./toolbar-icon.js";
 
 const $ = (id) => document.getElementById(id);
 const inputs = [...document.querySelectorAll("input")];
@@ -63,6 +64,7 @@ $("read").onclick = () => chrome.tabs.create({ url: chrome.runtime.getURL("welco
 $("open-sites").replaceChildren(
   ...sites.map(({ service, home }) => make("button", { textContent: `Open ${service}`, onclick: () => chrome.tabs.create({ url: home }) })),
 );
+matchToolbar();
 showSite();
 showSettings();
 showLists();
